@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demo-app
+description: App de exemplo para o lab Terragrunt
+type: application
+version: 0.1.0
+appVersion: "1.0"

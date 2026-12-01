@@ -1,0 +1,94 @@
+name: Terragrunt CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab/infra/terragrunt/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lab/infra/terragrunt/**'
+
+env:
+  TF_VERSION: "1.7.0"
+  TG_VERSION: "0.55.0"
+
+jobs:
+  # ─── Plan em todo PR ───────────────────────────────────────────
+  plan-dev:
+    name: Plan Dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Plan — Dev
+        working-directory: lab/infra/terragrunt/envs/dev
+        run: terragrunt run-all plan --terragrunt-non-interactive
+        env:
+          # Em produção real: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+          TF_INPUT: false
+
+  # ─── Apply em dev apenas no push para main ─────────────────────
+  apply-dev:
+    name: Apply Dev
+    runs-on: ubuntu-latest
+    needs: plan-dev
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Apply — Dev
+        working-directory: lab/infra/terragrunt/envs/dev
+        run: terragrunt run-all apply --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
+
+  # ─── Apply em prod com aprovação manual ────────────────────────
+  apply-prod:
+    name: Apply Prod
+    runs-on: ubuntu-latest
+    needs: apply-dev
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production   # <- requer aprovação manual no GitHub
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Apply — Prod
+        working-directory: lab/infra/terragrunt/envs/prod
+        run: terragrunt run-all apply --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
