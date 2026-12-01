@@ -19,6 +19,7 @@ remote_state {
 }
 
 # Provider Helm gerado automaticamente em todos os módulos filhos
+# Em CI (KUBECONFIG_CONTEXT vazio) usa mock para permitir validate/plan sem cluster
 generate "provider" {
   path      = "provider.tf"
   if_exists = "overwrite_terragrunt"

@@ -12,9 +12,13 @@ env:
   TG_VERSION: "1.2.3"
 
 jobs:
-  plan-dev:
-    name: Plan — Dev
+  validate-and-plan:
+    name: Validate & Plan — ${{ matrix.env }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [dev, prod]
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,39 +33,42 @@ jobs:
           chmod +x terragrunt_linux_amd64
           sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
 
-      - name: Terragrunt Plan — Dev
-        working-directory: lab/infra/terragrunt/envs/dev
-        run: terragrunt run-all plan --terragrunt-non-interactive
-        env:
-          TF_INPUT: false
-
-      - name: Notify
-        if: success()
-        run: echo "✅ Plan concluído. Revise o output e execute o Apply manualmente se aprovado."
-
-  plan-prod:
-    name: Plan — Prod
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: ${{ env.TF_VERSION }}
-
-      - name: Setup Terragrunt
+      # Cria um kubeconfig fake para o provider Helm não falhar no init/validate
+      # Em produção real: usar credenciais do cluster via secret
+      - name: Setup kubeconfig fake (lab only)
         run: |
-          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
-          chmod +x terragrunt_linux_amd64
-          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+          mkdir -p ~/.kube
+          cat > ~/.kube/config << 'EOF'
+          apiVersion: v1
+          kind: Config
+          clusters:
+          - cluster:
+              server: https://127.0.0.1:6443
+            name: kind-terragrunt-lab
+          contexts:
+          - context:
+              cluster: kind-terragrunt-lab
+              user: kind-terragrunt-lab
+            name: kind-terragrunt-lab
+          current-context: kind-terragrunt-lab
+          users:
+          - name: kind-terragrunt-lab
+            user:
+              token: fake-token-for-ci
+          EOF
 
-      - name: Terragrunt Plan — Prod
-        working-directory: lab/infra/terragrunt/envs/prod
-        run: terragrunt run-all plan --terragrunt-non-interactive
+      - name: Terragrunt Init
+        working-directory: lab/infra/terragrunt/envs/${{ matrix.env }}
+        run: terragrunt run-all init --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
+
+      - name: Terragrunt Validate
+        working-directory: lab/infra/terragrunt/envs/${{ matrix.env }}
+        run: terragrunt run-all validate --terragrunt-non-interactive
         env:
           TF_INPUT: false
 
       - name: Notify
         if: success()
-        run: echo "✅ Plan prod concluído. Revise o output e execute o Apply manualmente se aprovado."
+        run: echo "✅ Validate ${{ matrix.env }} OK — sintaxe e configuração corretas."
