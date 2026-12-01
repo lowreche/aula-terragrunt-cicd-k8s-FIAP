@@ -48,9 +48,10 @@ jobs:
 
       - name: Terragrunt Destroy
         working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
-        run: terragrunt run-all destroy --terragrunt-non-interactive
+        run: terragrunt run-all destroy
         env:
           TF_INPUT: false
+          TG_NON_INTERACTIVE: true
 
       - name: Notify
         if: success()

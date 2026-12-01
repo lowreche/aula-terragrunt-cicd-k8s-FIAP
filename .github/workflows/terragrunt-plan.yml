@@ -59,15 +59,17 @@ jobs:
 
       - name: Terragrunt Init
         working-directory: lab/infra/terragrunt/envs/${{ matrix.env }}
-        run: terragrunt run-all init --terragrunt-non-interactive
+        run: terragrunt run-all init
         env:
           TF_INPUT: false
+          TG_NON_INTERACTIVE: true
 
       - name: Terragrunt Validate
         working-directory: lab/infra/terragrunt/envs/${{ matrix.env }}
-        run: terragrunt run-all validate --terragrunt-non-interactive
+        run: terragrunt run-all validate
         env:
           TF_INPUT: false
+          TG_NON_INTERACTIVE: true
 
       - name: Notify
         if: success()
