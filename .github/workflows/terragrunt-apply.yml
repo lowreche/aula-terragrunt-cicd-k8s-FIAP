@@ -36,12 +36,21 @@ jobs:
           chmod +x terragrunt_linux_amd64
           sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
 
-      - name: Terragrunt Plan (salvo para apply)
-        working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
-        run: terragrunt run --all plan
-        env:
-          TF_INPUT: false
-          TG_NON_INTERACTIVE: true
+      - name: Setup kind + kubectl + helm
+        run: |
+          # kind
+          curl -sLo kind https://kind.sigs.k8s.io/dl/v0.22.0/kind-linux-amd64
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          # kubectl
+          curl -sLO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/kubectl
+          # helm
+          curl -s https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+      - name: Subir cluster kind
+        run: |
+          kind create cluster --name terragrunt-lab --wait 60s
+          kubectl get nodes
 
       - name: Terragrunt Apply
         working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
@@ -49,6 +58,12 @@ jobs:
         env:
           TF_INPUT: false
           TG_NON_INTERACTIVE: true
+
+      - name: Verificar deploy
+        run: |
+          NAMESPACE="app-${{ github.event.inputs.environment }}"
+          kubectl get pods -n $NAMESPACE
+          kubectl get svc  -n $NAMESPACE
 
       - name: Notify
         if: success()
