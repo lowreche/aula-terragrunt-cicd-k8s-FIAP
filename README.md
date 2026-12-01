@@ -62,13 +62,13 @@ Push na branch main
 GitHub Actions detecta mudança em infra/envs/dev/**
         │
         ▼
-terragrunt run-all plan   ← mostra o que vai mudar
+terragrunt run --all plan   ← mostra o que vai mudar
         │
         ▼
 Aprovação manual (prod) ou automática (dev)
         │
         ▼
-terragrunt run-all apply  ← aplica a mudança
+terragrunt run --all apply  ← aplica a mudança
 ```
 
 ### Terragrunt + Kubernetes (Helm)
@@ -203,6 +203,6 @@ Veja o arquivo [`lab/LAB.md`](lab/LAB.md) para o passo a passo completo.
 
 1. **Comece pelo problema** — tente escrever infra Terraform pura com 2 ambientes e sinta a dor do copy/paste. Aí o Terragrunt faz sentido.
 2. **Leia o `terragrunt.hcl` root primeiro** — ele é o coração da configuração.
-3. **Use `terragrunt run-all plan` antes de qualquer apply** — sempre.
+3. **Use `terragrunt run --all plan` antes de qualquer apply** — sempre.
 4. **`--terragrunt-log-level debug`** é seu melhor amigo para entender o que está acontecendo.
 5. **No CI/CD, separe plan de apply** — plan em todo PR, apply só na main.

@@ -38,14 +38,14 @@ jobs:
 
       - name: Terragrunt Plan (salvo para apply)
         working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
-        run: terragrunt run-all plan
+        run: terragrunt run --all plan
         env:
           TF_INPUT: false
           TG_NON_INTERACTIVE: true
 
       - name: Terragrunt Apply
         working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
-        run: terragrunt run-all apply
+        run: terragrunt run --all apply
         env:
           TF_INPUT: false
           TG_NON_INTERACTIVE: true

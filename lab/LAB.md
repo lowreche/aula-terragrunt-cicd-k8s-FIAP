@@ -244,10 +244,10 @@ O `run-all` é um dos superpoderes do Terragrunt — aplica todos os módulos de
 cd lab/infra/terragrunt/envs/dev
 
 # Plan em todos os módulos do ambiente dev de uma vez
-terragrunt run-all plan
+terragrunt run --all plan
 
 # Apply em todos
-terragrunt run-all apply
+terragrunt run --all apply
 ```
 
 > 💡 **Dica:** Em projetos reais, você teria módulos `vpc`, `eks`, `rds`, `helm-release` e o `run-all` garante a ordem correta de criação.
