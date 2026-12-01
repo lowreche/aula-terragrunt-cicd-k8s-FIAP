@@ -1,0 +1,57 @@
+name: Terragrunt Destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Ambiente para destruir'
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+      confirm:
+        description: 'Digite o nome do ambiente para confirmar (ex: dev)'
+        required: true
+
+env:
+  TF_VERSION: "1.7.0"
+  TG_VERSION: "1.2.3"
+
+jobs:
+  destroy:
+    name: Destroy — ${{ github.event.inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}  # ← aprovação manual obrigatória
+
+    steps:
+      - name: Validar confirmação
+        run: |
+          if [ "${{ github.event.inputs.confirm }}" != "${{ github.event.inputs.environment }}" ]; then
+            echo "❌ Confirmação inválida. Digite exatamente o nome do ambiente."
+            exit 1
+          fi
+          echo "✅ Confirmação válida. Prosseguindo com destroy em ${{ github.event.inputs.environment }}."
+
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Destroy
+        working-directory: lab/infra/terragrunt/envs/${{ github.event.inputs.environment }}
+        run: terragrunt run-all destroy --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
+
+      - name: Notify
+        if: success()
+        run: echo "🗑️ Destroy em ${{ github.event.inputs.environment }} concluído. Todos os recursos foram removidos."

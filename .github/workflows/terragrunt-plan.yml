@@ -1,0 +1,67 @@
+name: Terragrunt Plan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab/infra/terragrunt/**'
+  workflow_dispatch:
+
+env:
+  TF_VERSION: "1.7.0"
+  TG_VERSION: "1.2.3"
+
+jobs:
+  plan-dev:
+    name: Plan — Dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Plan — Dev
+        working-directory: lab/infra/terragrunt/envs/dev
+        run: terragrunt run-all plan --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
+
+      - name: Notify
+        if: success()
+        run: echo "✅ Plan concluído. Revise o output e execute o Apply manualmente se aprovado."
+
+  plan-prod:
+    name: Plan — Prod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Setup Terragrunt
+        run: |
+          wget -q https://github.com/gruntwork-io/terragrunt/releases/download/v${{ env.TG_VERSION }}/terragrunt_linux_amd64
+          chmod +x terragrunt_linux_amd64
+          sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+      - name: Terragrunt Plan — Prod
+        working-directory: lab/infra/terragrunt/envs/prod
+        run: terragrunt run-all plan --terragrunt-non-interactive
+        env:
+          TF_INPUT: false
+
+      - name: Notify
+        if: success()
+        run: echo "✅ Plan prod concluído. Revise o output e execute o Apply manualmente se aprovado."

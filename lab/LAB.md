@@ -64,19 +64,19 @@ kubectl wait --namespace ingress-nginx `
 
 ## ⏱️ Parte 2 — Explorar a Estrutura Terragrunt (20 min)
 
-### 2.1 — Entender o root terragrunt.hcl
+### 2.1 — Entender o root.hcl
 
 **macOS / Linux:**
 ```bash
-cat lab/infra/terragrunt/terragrunt.hcl
+cat lab/infra/terragrunt/root.hcl
 ```
 
 **Windows (PowerShell):**
 ```powershell
-Get-Content lab\infra\terragrunt\terragrunt.hcl
+Get-Content lab\infra\terragrunt\root.hcl
 ```
 
-> 💡 **Dica:** O root HCL define o backend e o provider uma vez só. Todos os módulos filhos herdam isso via `find_in_parent_folders()`.
+> 💡 **Dica:** O root HCL define o backend e o provider uma vez só. Todos os módulos filhos herdam isso via `find_in_parent_folders("root.hcl")`.
 
 ### 2.2 — Ver o módulo reutilizável
 
@@ -215,10 +215,9 @@ terragrunt apply tfplan
 
 ### 4.3 — Testar mudança de configuração
 
-Edite o arquivo `lab/infra/terragrunt/envs/dev/helm-release/terragrunt.hcl`:
+Edite o arquivo `lab/infra/terragrunt/envs/dev/helm-release/terragrunt.hcl` e mude `replica_count` de 1 para 2:
 
 ```hcl
-# Mude replica_count de 1 para 2
 replica_count = 2
 ```
 
