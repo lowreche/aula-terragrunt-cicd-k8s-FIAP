@@ -1,0 +1,10 @@
+# Cola do professor — não subir pro GitHub
+GUIA_PROFESSOR.md
+
+# Terragrunt / Terraform
+**/.terraform/
+**/.terragrunt-cache/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+.terraform.lock.hcl

@@ -19,8 +19,15 @@ Neste lab você vai:
 
 ### 1.1 — Subir o cluster kind
 
+**macOS / Linux:**
 ```bash
 cd lab/k8s
+kind create cluster --config kind-config.yaml --name terragrunt-lab
+```
+
+**Windows (PowerShell ou WSL2):**
+```powershell
+cd lab\k8s
 kind create cluster --config kind-config.yaml --name terragrunt-lab
 ```
 
@@ -32,13 +39,24 @@ kubectl get nodes
 
 ### 1.2 — Instalar o Nginx Ingress Controller
 
+**macOS / Linux / Windows (WSL2 ou PowerShell):**
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+```
 
-# Aguardar ficar pronto
+**Aguardar ficar pronto — macOS / Linux:**
+```bash
 kubectl wait --namespace ingress-nginx \
   --for=condition=ready pod \
   --selector=app.kubernetes.io/component=controller \
+  --timeout=90s
+```
+
+**Aguardar ficar pronto — Windows (PowerShell):**
+```powershell
+kubectl wait --namespace ingress-nginx `
+  --for=condition=ready pod `
+  --selector=app.kubernetes.io/component=controller `
   --timeout=90s
 ```
 
@@ -48,26 +66,46 @@ kubectl wait --namespace ingress-nginx \
 
 ### 2.1 — Entender o root terragrunt.hcl
 
+**macOS / Linux:**
 ```bash
 cat lab/infra/terragrunt/terragrunt.hcl
+```
+
+**Windows (PowerShell):**
+```powershell
+Get-Content lab\infra\terragrunt\terragrunt.hcl
 ```
 
 > 💡 **Dica:** O root HCL define o backend e o provider uma vez só. Todos os módulos filhos herdam isso via `find_in_parent_folders()`.
 
 ### 2.2 — Ver o módulo reutilizável
 
+**macOS / Linux:**
 ```bash
 cat lab/infra/terragrunt/modules/helm-release/main.tf
 cat lab/infra/terragrunt/modules/helm-release/variables.tf
+```
+
+**Windows (PowerShell):**
+```powershell
+Get-Content lab\infra\terragrunt\modules\helm-release\main.tf
+Get-Content lab\infra\terragrunt\modules\helm-release\variables.tf
 ```
 
 > 💡 **Dica:** O módulo não sabe nada sobre `dev` ou `prod`. Ele só recebe variáveis.
 
 ### 2.3 — Comparar dev vs prod
 
+**macOS / Linux:**
 ```bash
 cat lab/infra/terragrunt/envs/dev/helm-release/terragrunt.hcl
 cat lab/infra/terragrunt/envs/prod/helm-release/terragrunt.hcl
+```
+
+**Windows (PowerShell):**
+```powershell
+Get-Content lab\infra\terragrunt\envs\dev\helm-release\terragrunt.hcl
+Get-Content lab\infra\terragrunt\envs\prod\helm-release\terragrunt.hcl
 ```
 
 Observe as diferenças:
@@ -88,9 +126,16 @@ kubectl create namespace app-prod
 
 ### 3.2 — Inicializar e planejar o ambiente dev
 
+**macOS / Linux:**
 ```bash
 cd lab/infra/terragrunt/envs/dev/helm-release
+terragrunt init
+terragrunt plan
+```
 
+**Windows (PowerShell):**
+```powershell
+cd lab\infra\terragrunt\envs\dev\helm-release
 terragrunt init
 terragrunt plan
 ```
@@ -114,8 +159,17 @@ kubectl get svc -n app-dev
 
 ### 3.5 — Fazer o mesmo para prod
 
+**macOS / Linux:**
 ```bash
-cd ../prod/helm-release
+cd ../../../prod/helm-release
+terragrunt init
+terragrunt plan
+terragrunt apply
+```
+
+**Windows (PowerShell):**
+```powershell
+cd ..\..\..\prod\helm-release
 terragrunt init
 terragrunt plan
 terragrunt apply
@@ -132,8 +186,14 @@ kubectl get pods -n app-prod
 
 ### 4.1 — Ver o pipeline
 
+**macOS / Linux:**
 ```bash
 cat .github/workflows/terragrunt.yml
+```
+
+**Windows (PowerShell):**
+```powershell
+Get-Content .github\workflows\terragrunt.yml
 ```
 
 Entenda as etapas:
@@ -197,16 +257,17 @@ terragrunt run-all apply
 
 ## 🧹 Limpeza
 
+**macOS / Linux:**
 ```bash
-# Destruir infra dev
-cd lab/infra/terragrunt/envs/dev/helm-release
-terragrunt destroy
+cd lab/infra/terragrunt/envs/dev/helm-release && terragrunt destroy
+cd ../../../prod/helm-release && terragrunt destroy
+kind delete cluster --name terragrunt-lab
+```
 
-# Destruir infra prod
-cd ../../../prod/helm-release
-terragrunt destroy
-
-# Deletar o cluster
+**Windows (PowerShell):**
+```powershell
+cd lab\infra\terragrunt\envs\dev\helm-release; terragrunt destroy
+cd ..\..\..\prod\helm-release; terragrunt destroy
 kind delete cluster --name terragrunt-lab
 ```
 
@@ -231,4 +292,4 @@ kind delete cluster --name terragrunt-lab
 | `Error acquiring the state lock` | Rode `terragrunt force-unlock <ID>` |
 | `kind cluster not found` | Rode `kind get clusters` para ver os clusters existentes |
 | `ImagePullBackOff` | Verifique se a imagem existe: `kubectl describe pod <pod> -n app-dev` |
-| `terragrunt: command not found` | Instale com `brew install terragrunt` |
+| `terragrunt: command not found` | macOS: `brew install terragrunt` / Linux: veja README / Windows: `choco install terragrunt` |

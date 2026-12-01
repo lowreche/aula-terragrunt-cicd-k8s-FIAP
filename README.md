@@ -94,25 +94,57 @@ inputs = {
 
 ## 🛠️ Pré-requisitos
 
-Instale as ferramentas abaixo antes da aula:
+Instale as ferramentas abaixo antes da aula. **Docker Desktop é obrigatório em todos os sistemas.**
+
+### 🍎 macOS
+
+```bash
+brew install terraform terragrunt kind kubectl helm
+```
+
+### 🐧 Linux (Ubuntu/Debian)
 
 ```bash
 # Terraform
-brew install terraform
+sudo apt-get update && sudo apt-get install -y gnupg software-properties-common curl wget
+wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp.gpg
+echo "deb [signed-by=/usr/share/keyrings/hashicorp.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt-get update && sudo apt-get install -y terraform
 
 # Terragrunt
-brew install terragrunt
+TG_VERSION=$(curl -s https://api.github.com/repos/gruntwork-io/terragrunt/releases/latest | grep tag_name | cut -d'"' -f4)
+wget -q https://github.com/gruntwork-io/terragrunt/releases/download/${TG_VERSION}/terragrunt_linux_amd64
+chmod +x terragrunt_linux_amd64 && sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
 
-# kind (Kubernetes local)
-brew install kind
+# kind
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.22.0/kind-linux-amd64
+chmod +x kind && sudo mv kind /usr/local/bin/kind
 
 # kubectl
-brew install kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl && sudo mv kubectl /usr/local/bin/kubectl
 
 # Helm
-brew install helm
+curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+```
 
-# Verificar versões
+### 🪟 Windows (PowerShell como Administrador)
+
+```powershell
+# Instalar Chocolatey (se não tiver)
+Set-ExecutionPolicy Bypass -Scope Process -Force
+[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+
+# Instalar todas as ferramentas
+choco install terraform terragrunt kind kubernetes-cli kubernetes-helm -y
+```
+
+> 💡 No Windows, recomenda-se usar o **WSL2 com Ubuntu** para melhor compatibilidade. Após instalar o WSL2, siga os passos do Linux acima.
+
+### ✅ Verificar instalação (todos os sistemas)
+
+```bash
 terraform version    # >= 1.5
 terragrunt --version # >= 0.55
 kind version
