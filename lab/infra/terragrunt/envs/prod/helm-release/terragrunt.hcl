@@ -21,8 +21,8 @@ inputs = {
   service_port  = 80
 
   # 🎯 PASSO 1: descomente a linha abaixo e rode: terragrunt plan
-  replica_count = 3
+  # replica_count = 3
 
   # 🎯 PASSO 2: descomente a linha abaixo e rode: terragrunt plan novamente
-  image_tag = "stable"
+  # image_tag = "stable"
 }
